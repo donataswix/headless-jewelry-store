@@ -1,0 +1,20 @@
+---
+import type { Card } from "../lib/store";
+interface Props { product: Card }
+const { product } = Astro.props;
+---
+<a class="card" href={`/product/${product.slug}`}>
+  <div class="card-media">
+    {product.img
+      ? <img src={product.img} alt={product.name} loading="lazy" />
+      : <div class="ph-block">Petal &amp; Stone</div>}
+  </div>
+  <div class="card-body">
+    <span class="card-name">{product.name}</span>
+    <span class="card-price">
+      {product.priceText}
+      {product.compareText && <span class="was">{product.compareText}</span>}
+      {!product.inStock && <span class="was" style="text-decoration:none;color:var(--accent);">· Sold out</span>}
+    </span>
+  </div>
+</a>

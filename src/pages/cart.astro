@@ -1,0 +1,16 @@
+---
+import Layout from "../layouts/Layout.astro";
+import CartView from "../components/CartView.tsx";
+---
+
+<Layout title="Your bag · Petal & Stone" description="Review the pieces in your bag and check out securely.">
+  <section class="section">
+    <div class="container">
+      <div class="section-head" style="margin-bottom:34px;">
+        <span class="eyebrow">Your bag</span>
+        <h2>Almost yours</h2>
+      </div>
+      <CartView client:only="react" />
+    </div>
+  </section>
+</Layout>

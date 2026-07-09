@@ -1,8 +1,208 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import Layout from "../layouts/Layout.astro";
+import ProductCard from "../components/ProductCard.astro";
+import { getAllProducts, getCategories } from "../lib/store";
+
+// Live queries — home curation is driven by the catalog, never a pinned slug.
+const [products, cats] = await Promise.all([getAllProducts(8), getCategories()]);
+const featured = products.slice(0, 4);
+
+const catImg: Record<string, string> = {
+  rings: "linear-gradient(135deg, var(--blush), var(--lavender))",
+  bracelets: "linear-gradient(135deg, var(--mint), var(--sky))",
+  earrings: "linear-gradient(135deg, var(--lavender), var(--blush))",
+};
 ---
 
-<Layout>
-	<Welcome />
+<Layout
+  title="Petal & Stone — Handmade Stainless Steel & Natural Stone Jewellery"
+  description="Handmade rings, bracelets and earrings crafted from stainless steel and natural stones — pearls, agate, jasper and aventurine. Soft, wearable pieces in pastel tones."
+>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <span class="eyebrow">Handmade · Small batch</span>
+        <h1>Quiet jewellery,<br />made by hand.</h1>
+        <p>
+          Rings, bracelets and earrings crafted from hypoallergenic stainless steel
+          and natural stones — freshwater pearls, blush agate, warm jasper and
+          calming aventurine. Soft tones, made to be worn every day.
+        </p>
+        <div class="hero-cta">
+          <a href="/shop" class="btn btn-primary">Shop the collection</a>
+          <a href="#featured" class="btn btn-ghost">New pieces</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <div class="hero-blob"></div>
+        <img
+          class="hero-photo"
+          src="https://static.wixstatic.com/media/f23f97_01b9ab3de9b04de39669267159ce5606~mv2.png"
+          alt="Assortment of handmade stainless steel jewellery with pearls and pastel stones"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  {cats.length > 0 && (
+    <section class="section" style="padding-top:40px;">
+      <div class="container">
+        <div class="cat-tiles">
+          {cats.map((c) => (
+            <a class="cat-tile" href={`/shop?category=${c.slug}`} style={`background:${catImg[c.slug] ?? "linear-gradient(135deg,var(--blush),var(--mint))"}`}>
+              <span>{c.name}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Featured -->
+  <section class="section" id="featured" style="padding-top:20px;">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Newly listed</span>
+        <h2>Made to be loved</h2>
+        <p>A rotating handful of favourites — each stone unique, no two pieces quite the same.</p>
+      </div>
+      {featured.length > 0 ? (
+        <div class="product-grid">
+          {featured.map((p) => <ProductCard product={p} />)}
+        </div>
+      ) : (
+        <p style="text-align:center;color:var(--ink-soft);">New pieces are on their way — check back soon.</p>
+      )}
+      <div style="text-align:center;margin-top:44px;">
+        <a href="/shop" class="btn btn-ghost">View all jewellery →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Story strip -->
+  <section class="story">
+    <div class="container story-inner">
+      <div class="story-art">
+        <div class="story-blob"></div>
+        <img
+          class="story-photo"
+          src="https://static.wixstatic.com/media/f23f97_b2d095394d5a4dc8aa94354ca340b68f~mv2.png"
+          alt="A jeweller's workbench with handmade pastel stone jewellery"
+        />
+      </div>
+      <div class="story-copy">
+        <span class="eyebrow">Our promise</span>
+        <h2>Materials that last, tones that soothe.</h2>
+        <p>
+          We pair surgical-grade stainless steel — hypoallergenic and tarnish
+          resistant — with genuine natural stones. The result is jewellery gentle
+          on skin, kind to the everyday, and finished in the soft, pastel palette
+          we love.
+        </p>
+        <ul class="story-list">
+          <li>✦ Hypoallergenic &amp; water-friendly stainless steel</li>
+          <li>✦ Genuine pearls, agate, jasper &amp; aventurine</li>
+          <li>✦ Hand-finished in small batches</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .hero {
+      background:
+        radial-gradient(120% 90% at 100% 0%, var(--blush) 0%, transparent 55%),
+        radial-gradient(90% 80% at 0% 100%, var(--mint) 0%, transparent 50%),
+        var(--cream);
+      overflow: hidden;
+    }
+    .hero-inner {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      align-items: center;
+      gap: 48px;
+      padding: 84px 24px 90px;
+    }
+    .hero-copy h1 { font-size: 4.1rem; margin: 14px 0 18px; }
+    .hero-copy p { font-size: 1.15rem; color: var(--ink-soft); max-width: 480px; }
+    .hero-cta { display: flex; gap: 14px; margin-top: 30px; flex-wrap: wrap; }
+    .hero-art { position: relative; height: 480px; }
+    .hero-blob {
+      position: absolute; inset: -6px;
+      border-radius: 46% 54% 62% 38% / 48% 42% 58% 52%;
+      background: linear-gradient(135deg, var(--lavender-deep), var(--blush-deep) 55%, var(--mint-deep));
+      box-shadow: var(--shadow-hover);
+      animation: floatBlob 6s ease-in-out infinite, morph 14s ease-in-out infinite;
+      opacity: 0.92;
+    }
+    .hero-photo {
+      position: absolute; inset: 10px;
+      width: calc(100% - 20px); height: calc(100% - 20px);
+      object-fit: cover;
+      border-radius: 46% 54% 62% 38% / 48% 42% 58% 52%;
+      box-shadow: var(--shadow-hover);
+      animation: floatPhoto 6s ease-in-out infinite, morph 14s ease-in-out infinite;
+    }
+    /* Prominent, living motion: blob bobs & rotates behind while both morph shape */
+    @keyframes floatBlob {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      50%      { transform: translateY(-30px) rotate(-5deg) scale(1.05); }
+    }
+    @keyframes floatPhoto {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50%      { transform: translateY(-14px) rotate(2deg); }
+    }
+    @keyframes morph {
+      0%, 100% { border-radius: 46% 54% 62% 38% / 48% 42% 58% 52%; }
+      34%      { border-radius: 62% 38% 45% 55% / 55% 62% 38% 45%; }
+      67%      { border-radius: 38% 62% 58% 42% / 62% 40% 60% 38%; }
+    }
+
+    .cat-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .cat-tile {
+      height: 190px; border-radius: var(--radius); display: flex; align-items: flex-end;
+      padding: 22px; box-shadow: var(--shadow-soft); transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .cat-tile span { font-family: var(--font-head); font-size: 1.7rem; color: #fff; text-shadow: 0 2px 12px rgba(90,70,80,0.35); font-weight: 600; }
+    .cat-tile:hover { transform: translateY(-5px); box-shadow: var(--shadow-hover); }
+
+    .story { background: linear-gradient(180deg, transparent, var(--cream-2)); }
+    .story-inner { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 50px; align-items: center; padding: 30px 24px 20px; }
+    .story-art { height: 340px; position: relative; }
+    .story-blob {
+      position: absolute; inset: -6px; border-radius: 58% 42% 45% 55% / 52% 55% 45% 48%;
+      background: linear-gradient(135deg, var(--mint-deep), var(--sky) 60%, var(--lavender-deep));
+      box-shadow: var(--shadow-soft); opacity: 0.9;
+      animation: floatBlob 7s ease-in-out infinite, morph2 16s ease-in-out infinite;
+    }
+    .story-photo {
+      position: absolute; inset: 10px;
+      width: calc(100% - 20px); height: calc(100% - 20px);
+      object-fit: cover;
+      border-radius: 58% 42% 45% 55% / 52% 55% 45% 48%;
+      box-shadow: var(--shadow-soft);
+      animation: floatPhoto 7s ease-in-out infinite, morph2 16s ease-in-out infinite;
+    }
+    @keyframes morph2 {
+      0%, 100% { border-radius: 58% 42% 45% 55% / 52% 55% 45% 48%; }
+      34%      { border-radius: 42% 58% 60% 40% / 45% 48% 52% 55%; }
+      67%      { border-radius: 55% 45% 42% 58% / 60% 52% 48% 40%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-blob, .hero-photo, .story-blob, .story-photo { animation: none; }
+    }
+    .story-copy h2 { font-size: 2.5rem; margin-top: 8px; }
+    .story-copy p { color: var(--ink-soft); font-size: 1.08rem; }
+    .story-list { list-style: none; padding: 0; margin: 22px 0 0; display: flex; flex-direction: column; gap: 10px; }
+    .story-list li { color: var(--ink); font-weight: 600; }
+
+    @media (max-width: 900px) {
+      .hero-inner, .story-inner { grid-template-columns: 1fr; }
+      .hero-copy h1 { font-size: 3rem; }
+      .hero-art { height: 320px; order: -1; }
+      .cat-tiles { grid-template-columns: 1fr; }
+    }
+  </style>
 </Layout>

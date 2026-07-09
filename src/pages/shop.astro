@@ -1,0 +1,52 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ProductCard from "../components/ProductCard.astro";
+import { getAllProducts, getProductsByCategory, getCategories } from "../lib/store";
+
+const slug = Astro.url.searchParams.get("category") ?? "";
+const cats = await getCategories();
+const active = cats.find((c) => c.slug === slug);
+
+// Filter by the live categoryId when a valid category slug is present; else all.
+const products = active
+  ? await getProductsByCategory(active.id)
+  : await getAllProducts(100);
+
+const heading = active ? active.name : "The full collection";
+const sub = active
+  ? `Handmade ${active.name.toLowerCase()} in stainless steel and natural stones.`
+  : "Every piece, hand-finished in small batches and soft pastel tones.";
+---
+
+<Layout title={`${heading} · Petal & Stone`}>
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Shop</span>
+        <h2>{heading}</h2>
+        <p>{sub}</p>
+      </div>
+
+      {cats.length > 1 && (
+        <div class="chips">
+          <a class={"chip" + (!active ? " active" : "")} href="/shop">All</a>
+          {cats.map((c) => (
+            <a class={"chip" + (active?.id === c.id ? " active" : "")} href={`/shop?category=${c.slug}`}>
+              {c.name}
+            </a>
+          ))}
+        </div>
+      )}
+
+      {products.length > 0 ? (
+        <div class="product-grid">
+          {products.map((p) => <ProductCard product={p} />)}
+        </div>
+      ) : (
+        <p style="text-align:center;color:var(--ink-soft);padding:40px 0;">
+          Nothing here just yet — {active ? "this collection is being restocked." : "check back soon."}
+        </p>
+      )}
+    </div>
+  </section>
+</Layout>

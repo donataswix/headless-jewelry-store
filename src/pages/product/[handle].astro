@@ -1,0 +1,110 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import AddToCart from "../../components/AddToCart.tsx";
+import { getProductBySlug, getVariantOptions } from "../../lib/store";
+import { imgSrc, price } from "../../lib/wix-img";
+import { WIX_APPS } from "@wix/essentials";
+import { SEO } from "@wix/seo/components";
+import { loadSEOTagsServiceConfig } from "@wix/seo/services";
+import { seoTags } from "@wix/seo";
+
+// Register this item-page route (→ /_wix/pages.json, sitemap, dashboard SEO editor).
+export const wixMetadata = {
+  appDefId: WIX_APPS.checkoutAndOrders.id,
+  pageIdentifier: WIX_APPS.checkoutAndOrders.productPageMetadata.pageIdentifier,
+  identifiers: {
+    handle: WIX_APPS.checkoutAndOrders.productPageMetadata.identifiers.handle,
+  },
+};
+
+const handle = Astro.params.handle!;
+
+const [product, seoTagsServiceConfig] = await Promise.all([
+  getProductBySlug(handle),
+  loadSEOTagsServiceConfig({
+    pageUrl: Astro.url.href,
+    itemType: seoTags.ItemType.STORES_PRODUCT,
+    itemData: { slug: handle },
+  }).catch(() => null),
+]);
+
+if (!product) return Astro.redirect("/shop");
+
+const options = await getVariantOptions(product._id);
+const img = imgSrc(product?.media?.main, 900, 900);
+const priceText = price(product?.actualPriceRange?.minValue?.amount);
+const compareText = price(product?.compareAtPriceRange?.minValue?.amount);
+const inStock = product?.inventory?.availabilityStatus !== "OUT_OF_STOCK";
+const desc = product?.plainDescription ?? "";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: product.name,
+  description: desc,
+  ...(img ? { image: img } : {}),
+  offers: {
+    "@type": "Offer",
+    priceCurrency: "USD",
+    price: product?.actualPriceRange?.minValue?.amount ?? "",
+    availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+  },
+};
+---
+
+<Layout>
+  {seoTagsServiceConfig && (
+    <SEO.Tags seoTagsServiceConfig={seoTagsServiceConfig} slot="seo-tags" />
+  )}
+
+  <section class="pdp">
+    <div class="container pdp-inner">
+      <div class="pdp-media">
+        {img ? <img src={img} alt={product.name} /> : <div class="ph-block">Petal &amp; Stone</div>}
+      </div>
+
+      <div class="pdp-info">
+        <nav class="crumb"><a href="/shop">Shop</a> <span>/</span> {product.name}</nav>
+        <h1>{product.name}</h1>
+        <div class="pdp-price">
+          {priceText}
+          {compareText && <span class="was">{compareText}</span>}
+        </div>
+        <p class={"pdp-stock " + (inStock ? "in" : "out")}>
+          {inStock ? "● In stock — ready to ship" : "○ Currently sold out"}
+        </p>
+        {desc && <p class="pdp-desc">{desc}</p>}
+
+        <AddToCart client:only="react" productId={product._id} options={options} />
+
+        <ul class="pdp-meta">
+          <li>✦ Hypoallergenic stainless steel</li>
+          <li>✦ Genuine natural stone — each piece unique</li>
+          <li>✦ Handmade &amp; hand-finished</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />
+
+  <style>
+    .pdp { padding: 48px 0 20px; }
+    .pdp-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+    .pdp-media { border-radius: var(--radius); overflow: hidden; background: var(--cream-2); box-shadow: var(--shadow-soft); aspect-ratio: 1/1; }
+    .pdp-media img { width: 100%; height: 100%; object-fit: cover; }
+    .pdp-media .ph-block { border-radius: var(--radius); }
+    .crumb { color: var(--ink-soft); font-size: 0.85rem; margin-bottom: 14px; }
+    .crumb a:hover { color: var(--accent); }
+    .crumb span { margin: 0 6px; }
+    .pdp-info h1 { font-size: 2.9rem; margin-bottom: 10px; }
+    .pdp-price { font-size: 1.6rem; font-weight: 800; margin-bottom: 8px; }
+    .pdp-price .was { color: var(--ink-soft); font-weight: 500; text-decoration: line-through; margin-left: 10px; font-size: 1.1rem; }
+    .pdp-stock { font-size: 0.9rem; font-weight: 700; margin: 0 0 22px; }
+    .pdp-stock.in { color: #6a9b7d; }
+    .pdp-stock.out { color: var(--accent-deep); }
+    .pdp-desc { color: var(--ink-soft); font-size: 1.08rem; margin-bottom: 26px; }
+    .pdp-meta { list-style: none; padding: 22px 0 0; margin: 30px 0 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 9px; color: var(--ink); font-weight: 600; font-size: 0.95rem; }
+    @media (max-width: 860px) { .pdp-inner { grid-template-columns: 1fr; gap: 30px; } .pdp-info h1 { font-size: 2.2rem; } }
+  </style>
+</Layout>

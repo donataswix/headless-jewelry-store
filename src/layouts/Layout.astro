@@ -1,22 +1,78 @@
+---
+import "../styles/global.css";
+import CartBadge from "../components/CartBadge.tsx";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+// Item pages (product detail) pass no title and fill the `seo-tags` slot instead,
+// so their owner-managed dashboard tags aren't duplicated by a hardcoded fallback.
+const { title, description } = Astro.props;
+---
+
 <!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Wix Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
-</html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    {title && <title>{title}</title>}
+    {description && <meta name="description" content={description} />}
+    <slot name="seo-tags" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav">
+        <a href="/" class="brand">Petal <span class="dot">&amp;</span> Stone</a>
+        <nav class="nav-links">
+          <a href="/">Home</a>
+          <a href="/shop">Shop</a>
+          <a href="/shop?category=rings" class="hide-sm">Rings</a>
+          <a href="/shop?category=bracelets" class="hide-sm">Bracelets</a>
+          <a href="/shop?category=earrings" class="hide-sm">Earrings</a>
+          <CartBadge client:only="react" />
+        </nav>
+      </div>
+    </header>
 
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div>
+          <a href="/" class="brand" style="font-size:1.4rem;">Petal <span class="dot">&amp;</span> Stone</a>
+          <p style="margin-top:12px; max-width:340px;">
+            Small-batch jewellery handmade from hypoallergenic stainless steel and
+            natural stones. Each piece is one of a kind — just like the person wearing it.
+          </p>
+        </div>
+        <div>
+          <h4>Shop</h4>
+          <a href="/shop">All jewellery</a>
+          <a href="/shop?category=rings">Rings</a>
+          <a href="/shop?category=bracelets">Bracelets</a>
+          <a href="/shop?category=earrings">Earrings</a>
+        </div>
+        <div>
+          <h4>Care</h4>
+          <p>Keep pieces dry &amp; stored apart.</p>
+          <p>Stainless steel — tarnish resistant.</p>
+          <p>Natural stones vary by piece.</p>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        © 2026 Petal &amp; Stone · Handmade with care
+      </div>
+    </footer>
+  </body>
+</html>
