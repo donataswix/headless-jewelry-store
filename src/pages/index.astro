@@ -1,29 +1,34 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import ProductCard from "../components/ProductCard.astro";
-import { getAllProducts, getCategories } from "../lib/store";
+import { getAllProducts, getCategories, getCategoryCovers } from "../lib/store";
 
 // Live queries — home curation is driven by the catalog, never a pinned slug.
-const [products, cats] = await Promise.all([getAllProducts(8), getCategories()]);
+const [products, cats, covers] = await Promise.all([
+  getAllProducts(8),
+  getCategories(),
+  getCategoryCovers(),
+]);
 const featured = products.slice(0, 4);
 
 const catImg: Record<string, string> = {
-  rings: "linear-gradient(135deg, var(--blush), var(--lavender))",
-  bracelets: "linear-gradient(135deg, var(--mint), var(--sky))",
-  earrings: "linear-gradient(135deg, var(--lavender), var(--blush))",
+  rings: "var(--blush)",
+  bracelets: "var(--mint)",
+  earrings: "var(--lavender)",
 };
 ---
 
 <Layout
   title="Petal & Stone — Handmade Stainless Steel & Natural Stone Jewellery"
   description="Handmade rings, bracelets and earrings crafted from stainless steel and natural stones — pearls, agate, jasper and aventurine. Soft, wearable pieces in pastel tones."
+  heroTop
 >
   <!-- Hero -->
   <section class="hero">
     <div class="container hero-inner">
       <div class="hero-copy">
-        <span class="eyebrow">Handmade · Small batch</span>
-        <h1>Quiet jewellery,<br />made by hand.</h1>
+
+        <h1>Healing jewellery,<br />made by hand.</h1>
         <p>
           Rings, bracelets and earrings crafted from hypoallergenic stainless steel
           and natural stones — freshwater pearls, blush agate, warm jasper and
@@ -35,11 +40,12 @@ const catImg: Record<string, string> = {
         </div>
       </div>
       <div class="hero-art">
+        <span class="hero-ripple"></span>
         <div class="hero-blob"></div>
         <img
           class="hero-photo"
-          src="https://static.wixstatic.com/media/f23f97_01b9ab3de9b04de39669267159ce5606~mv2.png"
-          alt="Assortment of handmade stainless steel jewellery with pearls and pastel stones"
+          src="https://static.wixstatic.com/media/99a730864a524e4a99c42c7a341c335b.jpg/v1/fill/w_1200,h_798,al_c,q_85,usm_0.66_1.00_0.01,enc_auto/Hands%20With%20Jewelry.jpg"
+          alt="Hands wearing handmade stainless steel and natural stone jewellery"
         />
       </div>
     </div>
@@ -50,15 +56,33 @@ const catImg: Record<string, string> = {
     <section class="section" style="padding-top:40px;">
       <div class="container">
         <div class="cat-tiles">
-          {cats.map((c) => (
-            <a class="cat-tile" href={`/shop?category=${c.slug}`} style={`background:${catImg[c.slug] ?? "linear-gradient(135deg,var(--blush),var(--mint))"}`}>
-              <span>{c.name}</span>
-            </a>
-          ))}
+          {cats.map((c) => {
+            const cover = covers[c.id];
+            const fallback = catImg[c.slug] ?? "var(--blush)";
+            const style = cover
+              ? `background-image: url('${cover}');`
+              : `background: ${fallback};`;
+            return (
+              <a class="cat-tile" href={`/shop?category=${c.slug}`} style={style}>
+                <span>{c.name}</span>
+              </a>
+            );
+          })}
         </div>
       </div>
     </section>
   )}
+
+  <!-- Quiz CTA (animated blob, like the hero art) -->
+  <section class="section quiz-cta" style="padding-top: 16px;">
+    <div class="container">
+      <a href="/quiz" class="quiz-blob">
+        <span class="quiz-blob-eyebrow">Not sure where to start?</span>
+        <span class="quiz-blob-title">Find Your Stone</span>
+        <span class="quiz-blob-sub">Take the 1-minute quiz →</span>
+      </a>
+    </div>
+  </section>
 
   <!-- Featured -->
   <section class="section" id="featured" style="padding-top:20px;">
@@ -94,7 +118,7 @@ const catImg: Record<string, string> = {
       </div>
       <div class="story-copy">
         <span class="eyebrow">Our promise</span>
-        <h2>Materials that last, tones that soothe.</h2>
+        <h2>Materials that last,<br/>tones that soothe.</h2>
         <p>
           We pair surgical-grade stainless steel — hypoallergenic and tarnish
           resistant — with genuine natural stones. The result is jewellery gentle
@@ -110,40 +134,130 @@ const catImg: Record<string, string> = {
     </div>
   </section>
 
+  <script is:inline>
+    (function () {
+      var mq = window.matchMedia("(max-width: 1024px)");
+      var tiles = [];
+      var ticking = false;
+      var header = document.querySelector(".site-header.flush");
+
+      function syncHeader() {
+        if (header) header.classList.toggle("scrolled", (window.pageYOffset || 0) > 40);
+      }
+
+      function apply() {
+        ticking = false;
+        var vh = window.innerHeight || document.documentElement.clientHeight;
+        for (var i = 0; i < tiles.length; i++) {
+          var el = tiles[i];
+          var r = el.getBoundingClientRect();
+          // 0 as the tile enters from the bottom → 1 as it leaves past the top
+          var p = (vh - r.top) / (vh + r.height);
+          p = p < 0 ? 0 : p > 1 ? 1 : p;
+          // pan the crop through the image (keeps the centred jewellery in view mid-scroll)
+          el.style.backgroundPositionY = (12 + p * 76).toFixed(1) + "%";
+        }
+      }
+
+      function onScroll() {
+        if (!ticking) { ticking = true; requestAnimationFrame(apply); }
+      }
+
+      function reset() {
+        for (var i = 0; i < tiles.length; i++) tiles[i].style.backgroundPositionY = "";
+      }
+
+      function sync() {
+        tiles = [].slice.call(document.querySelectorAll(".cat-tile"));
+        syncHeader();
+        if (mq.matches) apply();
+        else reset(); // desktop → let the CSS hover-pan take over
+      }
+
+      window.addEventListener("scroll", function () { syncHeader(); if (mq.matches) onScroll(); }, { passive: true });
+      window.addEventListener("resize", sync, { passive: true });
+      (mq.addEventListener ? mq.addEventListener("change", sync) : mq.addListener(sync));
+      window.addEventListener("pageshow", sync);
+      sync();
+    })();
+  </script>
+
   <style>
     .hero {
-      background:
-        radial-gradient(120% 90% at 100% 0%, var(--blush) 0%, transparent 55%),
-        radial-gradient(90% 80% at 0% 100%, var(--mint) 0%, transparent 50%),
-        var(--cream);
+      position: relative;
+      background: var(--cream);
       overflow: hidden;
+      border-bottom: var(--border);
+      /* Slide up under the (74px) sticky header so the dots extend behind the menu. */
+      margin-top: -74px;
+    }
+    /* Zoomed-in halftone print: color gradients clipped into a dot screen via mask.
+       Two offset dot grids (pink top-right, mint bottom-left) emulate a CMYK print. */
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      /* Cover the hero exactly — the 20° rotation lives inside the SVG dot pattern,
+         so the layer is never oversized/rotated and can't be clipped on wide windows. */
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='1200'%20height='1200'%3E%3Cdefs%3E%3Cpattern%20id='d'%20width='16'%20height='16'%20patternUnits='userSpaceOnUse'%20patternTransform='rotate(20)'%3E%3Ccircle%20cx='8'%20cy='8'%20r='5'%20fill='%23000'/%3E%3C/pattern%3E%3C/defs%3E%3Crect%20width='1200'%20height='1200'%20fill='url(%23d)'/%3E%3C/svg%3E");
+      mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='1200'%20height='1200'%3E%3Cdefs%3E%3Cpattern%20id='d'%20width='16'%20height='16'%20patternUnits='userSpaceOnUse'%20patternTransform='rotate(20)'%3E%3Ccircle%20cx='8'%20cy='8'%20r='5'%20fill='%23000'/%3E%3C/pattern%3E%3C/defs%3E%3Crect%20width='1200'%20height='1200'%20fill='url(%23d)'/%3E%3C/svg%3E");
+      -webkit-mask-size: cover;
+      mask-size: cover;
+      -webkit-mask-position: center;
+      mask-position: center;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+    }
+    .hero::before {
+      background: radial-gradient(115% 105% at 100% 0%, var(--blush-deep) 0%, transparent 62%);
+    }
+    .hero::after {
+      background: radial-gradient(115% 105% at 0% 100%, var(--mint-deep) 0%, transparent 60%);
     }
     .hero-inner {
-      display: grid;
-      grid-template-columns: 1fr 1.15fr;
+      position: relative;
+      z-index: 1;
+      display: flex;
       align-items: center;
-      gap: 48px;
-      padding: 84px 24px 90px;
+      min-height: 540px;
+      padding: 90px 24px 100px;
     }
-    .hero-copy h1 { font-size: 4.1rem; margin: 14px 0 18px; }
-    .hero-copy p { font-size: 1.15rem; color: var(--ink-soft); max-width: 480px; }
+    /* Copy sits in front; art overlaps behind it on the right. */
+    .hero-copy { position: relative; z-index: 2; max-width: 720px; }
+    .hero-copy h1 { font-size: 4.2rem; margin: 14px 0 18px; white-space: nowrap; }
+    .hero-copy p { font-size: 1.15rem; color: var(--ink-soft); max-width: 460px; }
     .hero-cta { display: flex; gap: 14px; margin-top: 30px; flex-wrap: wrap; }
-    .hero-art { position: relative; height: 480px; }
+    .hero-art {
+      position: absolute;
+      z-index: 1;
+      top: 50%;
+      right: -10px;
+      transform: translateY(-50%);
+      /* Caps at 480px above max-width, then scales proportionally with the viewport. */
+      width: min(480px, 44vw);
+      aspect-ratio: 6 / 5;
+      height: auto;
+    }
     .hero-blob {
       position: absolute; inset: -6px;
+      z-index: 1;
       border-radius: 46% 54% 62% 38% / 48% 42% 58% 52%;
       background: linear-gradient(135deg, var(--lavender-deep), var(--blush-deep) 55%, var(--mint-deep));
       box-shadow: var(--shadow-hover);
-      animation: floatBlob 6s ease-in-out infinite, morph 14s ease-in-out infinite;
+      animation: floatBlob 9s ease-in-out infinite, morph 23s ease-in-out infinite;
       opacity: 0.92;
     }
     .hero-photo {
       position: absolute; inset: 10px;
+      z-index: 1;
       width: calc(100% - 20px); height: calc(100% - 20px);
       object-fit: cover;
       border-radius: 46% 54% 62% 38% / 48% 42% 58% 52%;
       box-shadow: var(--shadow-hover);
-      animation: floatPhoto 6s ease-in-out infinite, morph 14s ease-in-out infinite;
+      animation: floatPhoto 7s ease-in-out infinite, morph 17s ease-in-out infinite;
     }
     /* Prominent, living motion: blob bobs & rotates behind while both morph shape */
     @keyframes floatBlob {
@@ -160,15 +274,79 @@ const catImg: Record<string, string> = {
       67%      { border-radius: 38% 62% 58% 42% / 62% 40% 60% 38%; }
     }
 
+    /* Ripple rings that emanate from the hero image, then pause, then repeat.
+       Two rings staggered for a double-wave; the long idle tail sets the interval. */
+    .hero-art::before,
+    .hero-art::after,
+    .hero-ripple {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 46% 54% 62% 38% / 48% 42% 58% 52%;
+      border: 2px solid var(--blush-deep);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 0; /* below both art elements (blob + photo) */
+      /* ripple = expand/fade; morph (matched to the blob's 23s) makes the rings
+         morph their shape in sync with the blob, so they follow its form. */
+      animation: ripple 13s ease-out infinite, morph 23s ease-in-out infinite;
+    }
+    .hero-ripple {
+      border-color: var(--mint-deep);
+      animation-delay: 0.8s, 0s; /* stagger the ripple; keep morph in phase with the blob */
+    }
+    .hero-art::after {
+      border-color: var(--lavender-deep);
+      animation-delay: 1.6s, 0s;
+    }
+    @keyframes ripple {
+      0%   { transform: scale(1);   opacity: 0.6; border-width: 7px; }
+      75%  { transform: scale(1.6); opacity: 0; border-width: 1px; }
+      100% { transform: scale(1.6); opacity: 0; border-width: 1px; }
+    }
+
     .cat-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
     .cat-tile {
-      height: 190px; border-radius: var(--radius); display: flex; align-items: flex-end;
-      padding: 22px; box-shadow: var(--shadow-soft); transition: transform 0.2s, box-shadow 0.2s;
+      height: 190px; border-radius: 0; display: flex; align-items: flex-end;
+      padding: 16px; border: var(--border);
+      transition: transform 0.25s ease, background-position 6s ease;
+      background-size: cover; background-position: center 26%; background-repeat: no-repeat;
     }
-    .cat-tile span { font-family: var(--font-head); font-size: 1.7rem; color: #fff; text-shadow: 0 2px 12px rgba(90,70,80,0.35); font-weight: 600; }
-    .cat-tile:hover { transform: translateY(-5px); box-shadow: var(--shadow-hover); }
+    .cat-tile span {
+      font-family: var(--font-head); font-size: 1.35rem; font-weight: 600; color: var(--ink);
+      background: var(--cream); border: var(--border); border-radius: 0; padding: 5px 14px;
+    }
+    /* Slow vertical pan of the category image on hover */
+    .cat-tile:hover { transform: translateY(-5px); background-position: center 74%; }
+    @media (prefers-reduced-motion: reduce) {
+      .cat-tile { transition: transform 0.25s ease; }
+      .cat-tile:hover { background-position: center 26%; }
+    }
+    /* Touch breakpoints: no hover, so the crop is driven by scroll (JS parallax).
+       Default to centred so the jewellery is visible even before/without JS. */
+    @media (max-width: 1024px) {
+      .cat-tile { background-position-y: 50%; transition: transform 0.25s ease; }
+      .cat-tile:hover { background-position-y: 50%; }
+    }
 
-    .story { background: linear-gradient(180deg, transparent, var(--cream-2)); }
+    /* Quiz CTA blob — animated like the hero art (float + morph). */
+    .quiz-cta .container { display: flex; justify-content: center; }
+    .quiz-blob {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: 6px;
+      width: 320px; height: 320px; padding: 28px;
+      color: var(--ink);
+      background: linear-gradient(135deg, var(--lavender-deep), var(--blush-deep) 55%, var(--mint-deep));
+      box-shadow: var(--shadow-hover);
+      border-radius: 46% 54% 62% 38% / 48% 42% 58% 52%;
+      animation: floatBlob 9s ease-in-out infinite, morph 23s ease-in-out infinite;
+    }
+    .quiz-blob-eyebrow { font-weight: 800; text-transform: uppercase; letter-spacing: 2px; font-size: 0.72rem; color: var(--ink-soft); }
+    .quiz-blob-title { font-family: var(--font-head); font-weight: 700; font-size: 2.1rem; line-height: 1.05; }
+    .quiz-blob-sub { font-weight: 700; font-size: 0.95rem; color: var(--accent-deep); }
+    .quiz-blob:hover { filter: brightness(1.04); }
+
+    .story { margin-bottom: 50px }
     .story-inner { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 50px; align-items: center; padding: 30px 24px 20px; }
     .story-art { height: 340px; position: relative; }
     .story-blob {
@@ -191,18 +369,35 @@ const catImg: Record<string, string> = {
       67%      { border-radius: 55% 45% 42% 58% / 60% 52% 48% 40%; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .hero-blob, .hero-photo, .story-blob, .story-photo { animation: none; }
+      .hero-blob, .hero-photo, .story-blob, .story-photo, .quiz-blob { animation: none; }
+      .hero-art::before, .hero-art::after, .hero-ripple { animation: none; opacity: 0; }
     }
     .story-copy h2 { font-size: 2.5rem; margin-top: 8px; }
     .story-copy p { color: var(--ink-soft); font-size: 1.08rem; }
     .story-list { list-style: none; padding: 0; margin: 22px 0 0; display: flex; flex-direction: column; gap: 10px; }
     .story-list li { color: var(--ink); font-weight: 600; }
 
+    /* Tablet: overlap layout retained; the art scales fluidly (width: 51vw). */
+    @media (min-width: 769px) and (max-width: 1024px) {
+      .hero-copy { max-width: 560px; }
+      .hero-copy h1 { font-size: 3.3rem; }
+      .hero-art { right: -6px; }
+    }
+
     @media (max-width: 900px) {
-      .hero-inner, .story-inner { grid-template-columns: 1fr; }
-      .hero-copy h1 { font-size: 3rem; }
-      .hero-art { height: 320px; order: -1; }
+      .story-inner { grid-template-columns: 1fr; }
       .cat-tiles { grid-template-columns: 1fr; }
+    }
+
+    /* Mobile: stack, with the art ABOVE the text. */
+    @media (max-width: 768px) {
+      .hero-inner { display: flex; flex-direction: column; min-height: 0; padding: 90px 24px 56px; }
+      .hero-copy { max-width: none; order: 2; }
+      .hero-copy h1 { font-size: 2.4rem; white-space: normal; }
+      .hero-art {
+        order: 1; position: relative; transform: none;
+        width: 210px; max-width: 60%; height: auto; margin: 0 0 26px;
+      }
     }
   </style>
 </Layout>

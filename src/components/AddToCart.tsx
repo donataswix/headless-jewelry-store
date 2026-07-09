@@ -106,18 +106,18 @@ export default function AddToCart({
 
       <style>{`
         .atc { display: flex; flex-direction: column; gap: 22px; margin-top: 6px; }
-        .atc-label { display:block; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 2px; color: var(--ink-soft); font-weight: 700; margin-bottom: 10px; }
+        .atc-label { display:block; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 2px; color: var(--ink); font-weight: 800; margin-bottom: 10px; }
         .atc-choices { display: flex; gap: 10px; flex-wrap: wrap; }
         .swatch {
-          min-width: 48px; padding: 10px 16px; border-radius: 12px; cursor: pointer;
-          border: 1.5px solid var(--line); background: #fff; font-weight: 700; color: var(--ink);
-          transition: all 0.15s; font-family: var(--font-body); font-size: 0.95rem;
+          min-width: 48px; padding: 10px 16px; border-radius: 0; cursor: pointer;
+          border: 2.5px solid var(--ink); background: #fff; font-weight: 800; color: var(--ink);
+          transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease; font-family: var(--font-body); font-size: 0.95rem;
         }
-        .swatch:hover:not(:disabled) { border-color: var(--blush-deep); }
-        .swatch.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .swatch:hover:not(:disabled) { transform: translateY(-2px); }
+        .swatch.active { background: var(--accent); color: #fff; }
         .swatch.oos { opacity: 0.4; cursor: not-allowed; text-decoration: line-through; }
         .atc-row { display: flex; gap: 14px; align-items: stretch; flex-wrap: wrap; }
-        .qty { display: flex; align-items: center; border: 1.5px solid var(--line); border-radius: 999px; background: #fff; overflow: hidden; }
+        .qty { display: flex; align-items: center; border: 2.5px solid var(--ink); border-radius: 0; background: #fff; overflow: hidden; }
         .qty button { width: 42px; height: 48px; border: none; background: transparent; font-size: 1.3rem; cursor: pointer; color: var(--ink); font-family: var(--font-body); }
         .qty button:hover { background: var(--cream-2); }
         .qty span { min-width: 34px; text-align: center; font-weight: 800; }

@@ -1,0 +1,24 @@
+---
+import Layout from "../layouts/Layout.astro";
+import StoneQuiz from "../components/StoneQuiz.tsx";
+import { getAllProducts } from "../lib/store";
+
+// Products fetched live so the quiz result always matches the current catalog.
+const products = await getAllProducts(100);
+---
+
+<Layout
+  title="Find Your Stone — Petal & Stone"
+  description="Take our quick personality quiz and discover which natural stone — pearl, agate, jasper or aventurine — suits you best, with handmade pieces to match."
+>
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Find your stone</span>
+        <h2>Which natural stone fits you?</h2>
+        <p>Answer five quick questions and we'll match you with the stone that suits your nature — and the pieces to wear it in.</p>
+      </div>
+      <StoneQuiz client:only="react" products={products} />
+    </div>
+  </section>
+</Layout>

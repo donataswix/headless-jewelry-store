@@ -119,17 +119,17 @@ export default function CartView() {
       <style>{`
         .cart-wrap { display: grid; grid-template-columns: 1.7fr 1fr; gap: 40px; align-items: start; }
         .cart-items { display: flex; flex-direction: column; gap: 16px; }
-        .cart-item { display: grid; grid-template-columns: 88px 1fr auto auto; gap: 18px; align-items: center; background: #fff; border-radius: var(--radius-sm); padding: 14px; box-shadow: var(--shadow-soft); }
-        .ci-media { width: 88px; height: 88px; border-radius: 10px; overflow: hidden; background: var(--cream-2); }
+        .cart-item { display: grid; grid-template-columns: 88px 1fr auto auto; gap: 18px; align-items: center; background: #fff; border-radius: 0; padding: 14px; border: var(--border); }
+        .ci-media { width: 88px; height: 88px; border-radius: 0; overflow: hidden; background: var(--cream-2); border: var(--border); }
         .ci-media img { width: 100%; height: 100%; object-fit: cover; }
-        .ci-media .ph-block { border-radius: 10px; }
+        .ci-media .ph-block { border-radius: 0; }
         .ci-info { display: flex; flex-direction: column; gap: 4px; }
         .ci-name { font-family: var(--font-head); font-size: 1.2rem; }
         .ci-qty { color: var(--ink-soft); font-size: 0.9rem; }
         .ci-price { font-weight: 800; }
         .ci-remove { border: none; background: transparent; color: var(--ink-soft); cursor: pointer; font-size: 1rem; padding: 8px; }
         .ci-remove:hover { color: var(--accent-deep); }
-        .cart-summary { background: #fff; border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow-soft); position: sticky; top: 96px; }
+        .cart-summary { background: #fff; border-radius: 0; padding: 28px; border: var(--border); position: sticky; top: 96px; }
         .cart-summary h3 { font-size: 1.5rem; }
         .cs-row { display: flex; justify-content: space-between; font-weight: 800; font-size: 1.1rem; margin: 14px 0 6px; }
         .cs-note { color: var(--ink-soft); font-size: 0.86rem; margin: 0 0 20px; }

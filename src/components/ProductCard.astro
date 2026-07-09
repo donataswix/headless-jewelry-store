@@ -6,7 +6,7 @@ const { product } = Astro.props;
 <a class="card" href={`/product/${product.slug}`}>
   <div class="card-media">
     {product.img
-      ? <img src={product.img} alt={product.name} loading="lazy" />
+      ? <img src={product.img} alt={product.name} loading="lazy" style={`view-transition-name: product-${product.slug}`} />
       : <div class="ph-block">Petal &amp; Stone</div>}
   </div>
   <div class="card-body">

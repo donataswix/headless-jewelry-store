@@ -5,10 +5,12 @@ import CartBadge from "../components/CartBadge.tsx";
 interface Props {
   title?: string;
   description?: string;
+  heroTop?: boolean;
 }
 // Item pages (product detail) pass no title and fill the `seo-tags` slot instead,
 // so their owner-managed dashboard tags aren't duplicated by a hardcoded fallback.
-const { title, description } = Astro.props;
+// heroTop: drop the header's bottom border so it blends into a hero directly below.
+const { title, description, heroTop = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -24,12 +26,13 @@ const { title, description } = Astro.props;
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Manrope:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
   </head>
   <body>
-    <header class="site-header">
+    <div id="pageloader" aria-hidden="true"></div>
+    <header class:list={["site-header", { flush: heroTop }]}>
       <div class="container nav">
         <a href="/" class="brand">Petal <span class="dot">&amp;</span> Stone</a>
         <nav class="nav-links">
@@ -74,5 +77,58 @@ const { title, description } = Astro.props;
         © 2026 Petal &amp; Stone · Handmade with care
       </div>
     </footer>
+
+    <script is:inline>
+      (function () {
+        var bar = document.getElementById("pageloader");
+        if (!bar) return;
+        var timer;
+
+        function grow() {
+          clearTimeout(timer);
+          bar.classList.remove("done");
+          bar.classList.add("active");
+          bar.style.width = "0";
+          // next frame → creep toward (but never reach) the end while the next page loads
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () { bar.style.width = "92%"; });
+          });
+        }
+
+        function complete() {
+          clearTimeout(timer);
+          bar.classList.add("active", "done");
+          bar.style.width = "100%";
+          timer = setTimeout(function () {
+            bar.classList.remove("active", "done");
+            bar.style.width = "0";
+          }, 400);
+        }
+
+        // Start on same-origin link navigation (plain left-click, different page).
+        document.addEventListener(
+          "click",
+          function (e) {
+            if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+            if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+            var url;
+            try { url = new URL(a.href, location.href); } catch (_) { return; }
+            if (url.origin !== location.origin) return;
+            if (url.pathname === location.pathname && url.search === location.search) return; // in-page/hash
+            try { sessionStorage.setItem("ps_nav", "1"); } catch (_) {}
+            grow();
+          },
+          true
+        );
+
+        // On arrival: if we initiated this navigation, finish the bar off.
+        window.addEventListener("pageshow", function () {
+          var nav = null;
+          try { nav = sessionStorage.getItem("ps_nav"); sessionStorage.removeItem("ps_nav"); } catch (_) {}
+          if (nav) complete();
+        });
+      })();
+    </script>
   </body>
 </html>

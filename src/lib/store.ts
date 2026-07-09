@@ -77,6 +77,40 @@ export async function getProductsByCategory(categoryId: string): Promise<Card[]>
   }
 }
 
+/**
+ * One representative product image per category (for category cover tiles).
+ * Lists products once, reads each product's live category membership, and picks
+ * an image for each category it belongs to. Returns { categoryId: imageUrl }.
+ */
+export async function getCategoryCovers(): Promise<Record<string, string>> {
+  try {
+    const res = await productsV3.queryProducts().limit(100).find();
+    const all = res.items ?? [];
+    const covers: Record<string, string> = {};
+    await Promise.all(
+      all.map(async (p: any) => {
+        const img = imgSrc(p?.media?.main, 900, 700);
+        if (!img) return;
+        try {
+          const g: any = await productsV3.getProduct(p._id, {
+            fields: ["DIRECT_CATEGORIES_INFO"],
+          } as any);
+          const prod = g?.product ?? g;
+          for (const c of prod?.directCategoriesInfo?.categories ?? []) {
+            if (c?._id && !covers[c._id]) covers[c._id] = img;
+          }
+        } catch {
+          /* skip this product's membership */
+        }
+      })
+    );
+    return covers;
+  } catch (e) {
+    console.error("getCategoryCovers failed", e);
+    return {};
+  }
+}
+
 /** Live category list for the nav/rail. */
 export async function getCategories(): Promise<{ id: string; name: string; slug: string }[]> {
   try {
